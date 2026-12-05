@@ -1,5 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { documentValidity, experienceReport, logMovementMinutes, windowStart } from './crew-scope.util';
+import { crewVisibility, documentValidity, experienceReport, logMovementMinutes, windowStart } from './crew-scope.util';
+
+describe('crewVisibility', () => {
+  it('keeps line technician and dispatcher on their own file', () => {
+    expect(crewVisibility(['tecnico', 'despachador'], 'ana@demoa.local')).toEqual({
+      clause: 'w.email = $EMAIL',
+      params: ['ana@demoa.local'],
+    });
+  });
+
+  it('lets operations and pilot chiefs open every crew file', () => {
+    expect(crewVisibility(['jefe_operaciones'], 'ops@demoa.local')).toEqual({ clause: 'TRUE', params: [] });
+    expect(crewVisibility(['jefe_pilotos'], 'jp@demoa.local')).toEqual({ clause: 'TRUE', params: [] });
+  });
+
+  it('limits a cabin chief to the cabin team', () => {
+    expect(crewVisibility(['jefe_cabina'], 'cabin@demoa.local')).toEqual({
+      clause: `(w.email = $EMAIL OR w.team = 'cabin')`,
+      params: ['cabin@demoa.local'],
+    });
+  });
+});
 
 describe('documentValidity', () => {
   it('keeps an accepted document expired without treating a future one as current', () => {
@@ -60,6 +81,32 @@ describe('experience windows', () => {
     expect(report.windows.find((row) => row.months === 3)?.flightMinutes).toBe(0);
     expect(report.windows.find((row) => row.months === 6)?.flightMinutes).toBe(50);
     expect(report.partialHistory).toBe(true);
+    expect(report.byMonth).toHaveLength(12);
+    expect(report.byMonth.find((row) => row.month === '2026-06')).toEqual({ month: '2026-06', flightMinutes: 50, simulatorMinutes: 0 });
+    expect(report.byMonth.find((row) => row.month === '2026-08')?.simulatorMinutes).toBe(45);
+    expect(report.byMonth.reduce((sum, row) => sum + row.flightMinutes, 0)).toBe(50);
+    expect(report.byRegistration).toEqual([{ registration: 'YV3301', minutes: 50 }]);
+    expect(report.byFunction).toEqual([{ functionCode: 'PIC', minutes: 50 }]);
+  });
+
+  it('keeps technical and simulator opening balances out of real flight', () => {
+    const report = experienceReport({
+      today: '2026-12-05',
+      movements: [],
+      previous: [
+        { flightMinutes: 90, asOf: '2026-11-01', reviewStatus: 'accepted', category: 'technical' },
+        { flightMinutes: 120, asOf: '2026-08-02', reviewStatus: 'accepted', category: 'simulator' },
+        { flightMinutes: 30, asOf: '2026-11-01', reviewStatus: 'accepted', category: 'flight' },
+      ],
+    });
+    expect(report.flightMinutes).toBe(30);
+    expect(report.simulatorMinutes).toBe(120);
+    expect(report.byMonth.find((row) => row.month === '2026-08')).toEqual({
+      month: '2026-08',
+      flightMinutes: 0,
+      simulatorMinutes: 120,
+    });
+    expect(report.byMonth.find((row) => row.month === '2026-11')?.flightMinutes).toBe(30);
   });
 
   it('does not credit a passenger or a simulator as flight time', () => {

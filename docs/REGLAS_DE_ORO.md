@@ -13,3 +13,5 @@ Aplican a todo PR de este repo. El detalle está en `docs/reglas/`. No copies es
 9. **Nada de push directo a `main`.** El merge lo hace una persona.
 10. **No cerrar dudas de producto en un PR de código.** Si el manual y el resumen chocan, manda `docs/producto/04-apis-e-iteraciones.md`. Si la duda sigue abierta, manda la opción estrecha de `docs/producto/05-dudas.md`.
 11. **La pantalla coincide con la tarea.** Antes de implementar un módulo se lee el producto y se sube el criterio de uso: sin selección escondida, sin formulario sucio, sin un clic de más. Detalle: `docs/reglas/08-usabilidad.md`.
+12. **En un modal, Cancelar a la izquierda y la acción principal a la derecha.** Los botones se alinean a la derecha. HaveCtrl es web: no se usa el orden OK/Cancel de Windows. El mismo orden en todos los modales parecidos. Detalle: `docs/reglas/08-usabilidad.md`.
+13. **En una grilla, el dato de la fila queda a la altura del botón de acción.** Texto y pastillas se centran en vertical con ese botón, en todas las vistas. El dato no se ancla arriba de la celda. Detalle: `docs/reglas/08-usabilidad.md`.

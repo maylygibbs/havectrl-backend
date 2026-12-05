@@ -5,6 +5,6 @@ alwaysApply: true
 
 # Usabilidad
 
-Detalle: `docs/reglas/08-usabilidad.md` y la regla 11 de `docs/REGLAS_DE_ORO.md`.
+Detalle: `docs/reglas/08-usabilidad.md` y las reglas 11, 12 y 13 de `docs/REGLAS_DE_ORO.md`.
 
-Lee el producto antes de implementar. El título, el botón y el formulario dicen la misma tarea. Entrar a una vista no selecciona a la primera persona. Un alta nueva abre el formulario vacío.
+Lee el producto antes de implementar. El título, el botón y el formulario dicen la misma tarea. Entrar a una vista no selecciona a la primera persona. Un alta nueva abre el formulario vacío. En un modal, Cancelar a la izquierda y la acción principal a la derecha. En una grilla, el dato de la fila queda a la altura del botón de acción.

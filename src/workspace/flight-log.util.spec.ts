@@ -23,4 +23,13 @@ describe('normalizeFlightLog', () => {
       BadRequestException,
     );
   });
+
+  it('rejects night or instrument minutes above the flight total', () => {
+    expect(() =>
+      normalizeFlightLog(
+        { blockMinutes: 60, flightMinutes: 40, cycles: 1, pilotName: 'X', nightMinutes: 50 },
+        true,
+      ),
+    ).toThrow(BadRequestException);
+  });
 });

@@ -22,7 +22,7 @@ Logo HAVECTRL fijo en el frontend. Cada tenant aplica `primary_color` y `accent_
 
 ## Home alineado al Anexo Visual
 
-El shell usa sidebar oscura con iconos, contenido claro, busqueda y reloj. Home muestra hero con frase de marca, cards por modulo permitido, vuelos del dia operativo, donut de flota, actividad reciente y barra de estado del sistema. Fuente visual: `HAVECTRL_Anexo_Visual.pdf` lamina Home. La foto del hero vive en `havectrl-frontend/public/heroes/hero-home.png` (Beechcraft del anexo); banners de modulos salen del pack en `design-assets/marketing/`. El texto se superpone para poder traducir EN/ES.
+Alcance, pantallas y rutas: [18-home-iteracion-1.md](18-home-iteracion-1.md). El shell usa sidebar oscura con iconos, contenido claro, busqueda y reloj. Home muestra hero con frase de marca (sin matrícula inventada), cards por modulo permitido, hoy por estado (vuelos, FPL/LOG, Mx, gastos y colas del ámbito), vuelos del dia, flota con técnica y movimiento separados, alertas internas, actividad reciente y barra de fuentes. Fuente visual: `HAVECTRL_Anexo_Visual.pdf` lamina Home. La foto del hero vive en `havectrl-frontend/public/heroes/hero-home.jpeg` (la misma del prototipo).
 
 ## Modulos montados al Anexo Visual
 
@@ -41,6 +41,14 @@ Pack oficial integrado en `havectrl-frontend/public/` (heroes + logos) y archiva
 - Checklist 1A: `docs/tecnico/iteracion-1a-checklist.md`.
 - Checklist cierre MVP (1A+1B+1C): `docs/tecnico/iteracion-1-cierre.md`.
 
+## Training
+
+Alcance, pantallas y rutas: [17-training-iteracion-1.md](17-training-iteracion-1.md). El listado de la cuenta (Tripulación y/o Formación) se persiste en `crew.workers.listings`. El portal SP-01 queda fuera.
+
+## Roles
+
+Alcance, catálogo y calce módulo / función / expediente: [19-roles-iteracion-1.md](19-roles-iteracion-1.md). Jefe de operaciones se conserva. Las dudas 1, 2, 3, 4, 6 y 7 están cerradas. La duda 5 sigue abierta.
+
 ## Pruebas
 
-`npm test` (Vitest) cubre normalizacion de Crew, mapeo de unicidad Postgres y matriz de acceso (SMS reservado, modulos por perfil).
+`npm test` (Vitest) cubre normalizacion de Crew, mapeo de unicidad Postgres y matriz de acceso (SMS reservado, módulos por perfil, Ver/Total de Aircraft y Flights, publicación del roster).

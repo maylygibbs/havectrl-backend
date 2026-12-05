@@ -54,6 +54,10 @@ Reconocer una alerta confirma lectura. No alarga una vigencia ni cierra la causa
 
 Subir, previsualizar, descargar, imprimir, enviar y compartir son permisos distintos. El original se conserva. Un enlace no amplía el permiso de quien lo recibe.
 
+## Listados
+
+Las grillas piden `page` (desde 1), `pageSize` (20, máximo 100) y `q`. El servidor responde `{ items, page, pageSize, total }` con `LIMIT`/`OFFSET` y un `COUNT`. El cliente no descarga el listado completo para paginarlo en memoria. El personal del calendario de Crew pagina como el resto de las grillas (`GET /crew` con `page`, `pageSize`, `q` y estado): al cambiar de página se redibuja el tablero con esas personas. Datos, Programación y Experiencia tienen cada uno su propio pager. Los desplegables no son grillas: piden hasta 100 filas. Las asignaciones del roster siguen el rango de fechas del calendario. Un día pasado (America/Caracas) no recibe alta nueva ni borrador de guardias; se consulta.
+
 ## Auditoría
 
 Cada cambio sensible guarda autor, rol efectivo, compañía, acción, recurso, versión, fecha UTC, motivo y valores anterior y nuevo. Desactivar un usuario revoca sesiones y no borra el historial.

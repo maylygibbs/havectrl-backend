@@ -24,11 +24,22 @@ export function documentValidity(input: {
   return 'valid';
 }
 
-export function crewVisibility(profile?: string, email?: string): { clause: string; params: string[] } {
-  if (profile === 'admin') return { clause: 'TRUE', params: [] };
-  if (profile === 'tecnico') return { clause: `(w.team = 'maintenance' OR w.email = $EMAIL)`, params: [email ?? ''] };
-  if (profile === 'despachador') return { clause: `(w.team = 'operations' OR w.email = $EMAIL)`, params: [email ?? ''] };
-  return { clause: 'w.email = $EMAIL', params: [email ?? ''] };
+/** Personal file: own record, or the team a chief manages. Schedule uses TRUE separately. */
+export function crewVisibility(profile?: string | string[], email?: string): { clause: string; params: string[] } {
+  const codes = Array.isArray(profile) ? profile : profile ? [profile] : [];
+  if (codes.includes('admin') || codes.includes('jefe_pilotos') || codes.includes('jefe_operaciones')) {
+    return { clause: 'TRUE', params: [] };
+  }
+  const parts = ['w.email = $EMAIL'];
+  if (codes.includes('jefe_mantenimiento')) parts.push(`w.team = 'maintenance'`);
+  if (codes.includes('jefe_despacho')) parts.push(`w.team = 'operations'`);
+  if (codes.includes('jefe_cabina')) parts.push(`w.team = 'cabin'`);
+  if (parts.length === 1) return { clause: 'w.email = $EMAIL', params: [email ?? ''] };
+  return { clause: `(${parts.join(' OR ')})`, params: [email ?? ''] };
+}
+
+export function crewScheduleVisibility(): { clause: string; params: string[] } {
+  return { clause: 'TRUE', params: [] };
 }
 
 export function bindVisibility(clause: string, params: string[], startAt: number): { sql: string; params: string[] } {
@@ -53,7 +64,14 @@ export type PreviousRow = {
   flightMinutes: number;
   asOf: string | null;
   reviewStatus: string;
+  category?: string;
 };
+
+function previousKind(category: string | undefined): 'flight' | 'simulator' | 'other' {
+  if (category === 'simulator') return 'simulator';
+  if (!category || category === 'flight') return 'flight';
+  return 'other';
+}
 
 export function windowStart(cutoff: string, months: number): string {
   const [year, month, day] = cutoff.split('-').map(Number);
@@ -61,6 +79,16 @@ export function windowStart(cutoff: string, months: number): string {
   const start = new Date(endExclusive);
   start.setUTCMonth(start.getUTCMonth() - months);
   return start.toISOString().slice(0, 10);
+}
+
+function monthSpan(today: string, count: number) {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  const keys: string[] = [];
+  for (let offset = count - 1; offset >= 0; offset -= 1) {
+    keys.push(new Date(Date.UTC(year, month - 1 - offset, 1)).toISOString().slice(0, 7));
+  }
+  return keys;
 }
 
 function inWindow(occurredOn: string | null, cutoff: string, months: number) {
@@ -78,14 +106,22 @@ export function experienceReport(input: {
 }) {
   const acceptedDated = input.previous.filter((row) => row.reviewStatus === 'accepted' && row.asOf);
   const partialHistory = input.previous.some((row) => row.reviewStatus === 'accepted' && !row.asOf);
-  const previousMinutes = acceptedDated.reduce((sum, row) => sum + row.flightMinutes, 0);
+  const previousFlight = acceptedDated.reduce(
+    (sum, row) => sum + (previousKind(row.category) === 'flight' ? row.flightMinutes : 0),
+    0,
+  );
+  const previousSimulator = acceptedDated.reduce(
+    (sum, row) => sum + (previousKind(row.category) === 'simulator' ? row.flightMinutes : 0),
+    0,
+  );
   const flightMinutes =
-    input.movements.reduce((sum, row) => sum + (row.countsAsFlight ? row.flightMinutes : 0), 0) + previousMinutes;
+    input.movements.reduce((sum, row) => sum + (row.countsAsFlight ? row.flightMinutes : 0), 0) + previousFlight;
   const blockMinutes = input.movements.reduce((sum, row) => sum + (row.countsAsFlight ? row.blockMinutes : 0), 0);
   const creditedMinutes = input.movements.reduce((sum, row) => sum + (row.countsAsFlight ? row.creditedMinutes : 0), 0);
   const nightMinutes = input.movements.reduce((sum, row) => sum + (row.countsAsFlight ? row.nightMinutes : 0), 0);
   const instrumentMinutes = input.movements.reduce((sum, row) => sum + (row.countsAsFlight ? row.instrumentMinutes : 0), 0);
-  const simulatorMinutes = input.movements.reduce((sum, row) => sum + row.simulatorMinutes, 0);
+  const simulatorMinutes =
+    input.movements.reduce((sum, row) => sum + row.simulatorMinutes, 0) + previousSimulator;
 
   const windows = [12, 6, 3].map((months) => {
     const fromMovements = input.movements.reduce((sum, row) => {
@@ -93,13 +129,17 @@ export function experienceReport(input: {
       return sum + row.flightMinutes;
     }, 0);
     const fromPrevious = acceptedDated.reduce((sum, row) => {
-      if (!inWindow(row.asOf, input.today, months)) return sum;
+      if (previousKind(row.category) !== 'flight' || !inWindow(row.asOf, input.today, months)) return sum;
+      return sum + row.flightMinutes;
+    }, 0);
+    const fromPreviousSimulator = acceptedDated.reduce((sum, row) => {
+      if (previousKind(row.category) !== 'simulator' || !inWindow(row.asOf, input.today, months)) return sum;
       return sum + row.flightMinutes;
     }, 0);
     const simulatorMinutes = input.movements.reduce((sum, row) => {
       if (!inWindow(row.occurredOn, input.today, months)) return sum;
       return sum + row.simulatorMinutes;
-    }, 0);
+    }, 0) + fromPreviousSimulator;
     return { months, flightMinutes: fromMovements + fromPrevious, simulatorMinutes };
   });
 
@@ -113,6 +153,24 @@ export function experienceReport(input: {
     byFunction.set(functionCode, (byFunction.get(functionCode) ?? 0) + row.flightMinutes);
   }
 
+  const byMonth = monthSpan(input.today, 12).map((month) => ({ month, flightMinutes: 0, simulatorMinutes: 0 }));
+  const monthIndex = new Map(byMonth.map((row, index) => [row.month, index]));
+  for (const row of input.movements) {
+    const key = row.occurredOn?.slice(0, 7);
+    const index = key ? monthIndex.get(key) : undefined;
+    if (index === undefined) continue;
+    if (row.countsAsFlight) byMonth[index].flightMinutes += row.flightMinutes;
+    byMonth[index].simulatorMinutes += row.simulatorMinutes;
+  }
+  for (const row of acceptedDated) {
+    const key = row.asOf?.slice(0, 7);
+    const index = key ? monthIndex.get(key) : undefined;
+    if (index === undefined) continue;
+    const kind = previousKind(row.category);
+    if (kind === 'flight') byMonth[index].flightMinutes += row.flightMinutes;
+    if (kind === 'simulator') byMonth[index].simulatorMinutes += row.flightMinutes;
+  }
+
   return {
     flightMinutes,
     blockMinutes,
@@ -121,6 +179,7 @@ export function experienceReport(input: {
     instrumentMinutes,
     simulatorMinutes,
     windows,
+    byMonth,
     byRegistration: [...byRegistration.entries()].map(([registration, minutes]) => ({ registration, minutes })),
     byFunction: [...byFunction.entries()].map(([functionCode, minutes]) => ({ functionCode, minutes })),
     partialHistory,

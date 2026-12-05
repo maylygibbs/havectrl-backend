@@ -25,11 +25,11 @@ const TENANTS = [
     email: 'admin@demoa.local',
     userName: 'Admin Demo A',
     branding: {
-      displayName: 'Demo A',
-      tagline: 'Cliente de demostración A',
+      displayName: 'HAVECTRL',
+      tagline: '',
       logoMark: 'DA',
       primaryColor: '#0C4A3E',
-      accentColor: '#B45309',
+      accentColor: '#0369A1',
     },
   },
   {
@@ -116,7 +116,13 @@ async function seedTenant(tenant) {
     await client.query(
       `INSERT INTO branding (id, display_name, tagline, logo_mark, primary_color, accent_color)
        VALUES (true, $1, $2, $3, $4, $5)
-       ON CONFLICT (id) DO NOTHING`,
+       ON CONFLICT (id) DO UPDATE
+         SET display_name = EXCLUDED.display_name,
+             tagline = EXCLUDED.tagline,
+             logo_mark = EXCLUDED.logo_mark,
+             primary_color = EXCLUDED.primary_color,
+             accent_color = EXCLUDED.accent_color,
+             updated_at = now()`,
       [brand.displayName, brand.tagline, brand.logoMark, brand.primaryColor, brand.accentColor],
     );
     console.log(`${tenant.slug}: ${tenant.email} / ${DEMO_PASSWORD}`);

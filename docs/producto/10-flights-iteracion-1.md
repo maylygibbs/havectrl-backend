@@ -1,46 +1,46 @@
 # Flights — iteración 1
 
-Alcance de Flights en la primera iteración. El corte sigue en [04-apis-e-iteraciones.md](04-apis-e-iteraciones.md). La ficha del módulo, en [03-modulos.md](03-modulos.md), remite aquí.
+Alcance de Flights en la primera iteración. El corte sigue en [04-apis-e-iteraciones.md](04-apis-e-iteraciones.md): **entra lo que la compañía registra con su base, formularios y reglas; queda fuera lo que exige un proveedor de pago** (mapa, ADS-B, clima, NOTAM, Lido, transmisión ATS). La ficha del módulo, en [03-modulos.md](03-modulos.md), remite aquí.
 
-La lectura de esta iteración sigue este orden: carpeta origen del 17 de octubre (`/home/mgibbs/Downloads/HAVECTRL/HAVECTRL`), Control de cambio 1 (Drive, carpeta Flights del 6 de noviembre) y el prototipo. Si un manual posterior choca con el resumen MVP, manda [04-apis-e-iteraciones.md](04-apis-e-iteraciones.md).
+Origen: `HAVECTRL_V04_Flights.pdf`, FPL Venezuela (15 oct) y LOG (15 oct). Control de cambio 1: carpeta Flights del 6 de noviembre y Flights V2.0. El prototipo ya unifica el **mismo expediente de casillas** en dos papeles: OACI Doc 4444 Apéndice 2 e INAC/SNA Venezuela. Si origen, control de cambio y prototipo tienen una capacidad interna, esta iteración la implementa.
 
-## Qué dice cada fuente
+## Cómo se integran INAC y OACI
 
-| Fuente | Lectura de Flights |
-| --- | --- |
-| Origen, 17 oct | `HAVECTRL_V04_Flights.pdf` describe siete pestañas: Flight Planning, Flight Plan, Daily Log, Weight & Balance, Flight Tracking, Weather & NOTAMs y Unit Converter. El manual de FPL Venezuela (15 oct) pide FPL, manifiesto y DLA/CHG/CNL en PDF, con presentación manual y sin transmisión ATS. El manual de LOG (15 oct) pide bitácora por aeronave y día, plantillas King Air 350 y Learjet 45, parámetros solo del administrador, firmas y una hoja activa por matrícula y fecha. El resumen MVP deja el cálculo de peso y balance fuera y pide adjuntar el documento externo. Tracking, clima, NOTAM y el mapa son fase 2. Los gastos no se capturan aquí. |
-| Control de cambio 1 | La carpeta Flights existe. El manual consolidado que recoge ese cambio es Flights V2.0 del 27 oct, conservado en el prototipo. Fija cuatro pestañas de fase 1: Flight Plan, Daily Log, Weight & Balance y Unit Converter. Flight Planning de cálculo de rutas no es una pestaña. Tracking, Weather & NOTAMs, transmisión ATS, correo integrado y firma certificada quedan en fase 2 y no se muestran como pestañas ni como conexión simulada. El LOG confirmado es la única fuente de utilización para Crew, Aircraft y Maintenance. |
-| Prototipo | Cuatro pestañas, el mismo orden. Plan, bitácora y peso y balance se guardan como expediente de la aeronave. El conversor es local. Confirmar el LOG actualiza horas. La segunda fase se nombra al pie y no abre mapa ni clima. El propietario, el 28 oct, dejó vigente Flights V2.0 y pidió no reponer Flight Planning como módulo. |
+No son dos planes distintos. Las casillas 7 a 19 (y 3, 13, 15, 16, 18, 19) son el **modelo OACI**. El formulario INAC es ese mismo modelo con membrete del Instituto Nacional de Aeronáutica Civil / SNA, marca nacional/internacional y número de formulario. Cambiar de formato **conserva los datos**. DLA, CHG y CNL reutilizan identificación, salida, destino y casilla 22; el papel venezolano es el formulario conjunto. El manifiesto es anexo FPL (20 pasajeros por hoja). HAVECTRL prepara, valida, previsualiza e imprime. La presentación y la respuesta ATS se registran a mano, con evidencia. **No transmite** a INAC, ARO/AIS/COM, AFTN ni AMHS.
 
 ## Qué entra
 
-Cuatro pestañas: Flight Plan, Daily Log, Weight & Balance y Unit Converter.
+Cuatro pestañas: **Flight Plan**, **Daily Log**, **Weight & Balance**, **Unit Converter**. Flight Planning de cálculo de rutas no es una pestaña (V2.0). Tracking y Weather no se muestran: dependen de API de pago y no se simula conexión. Entrar al módulo no elige el primer vuelo. Un alta abre el formulario vacío.
 
-Flight Plan abre el alta del vuelo: código, aeronave ya registrada, fecha, origen, destino y EOBT. Entrar a la vista no fabrica un plan. El botón dice la misma tarea que el título, Nuevo vuelo.
+**Flight Plan.** Alta del vuelo (código, aeronave ya registrada que no sea simulador, fecha, origen, destino, EOBT). Formulario editable OACI o INAC, mensajes DLA/CHG/CNL y manifiesto. Estados documentales: borrador, preparado, presentado manualmente, aceptado según evidencia, cancelado. Presentado o aceptado exige evidencia. Generar PDF no significa que ATS aceptó el plan. El identificador ATS de la casilla 7 puede diferir de la matrícula. Un cambio posterior en Aircraft o Crew no reescribe un PDF ya emitido.
 
-Daily Log abre el mismo vuelo para tramos y el registro ya existente. Confirmar ese registro no libera la aeronave.
+**Daily Log.** Bitácora del vuelo: tramos, minutos bloque/vuelo, ciclos, piloto, revisión. Confirmar suma una sola vez a Crew/Aircraft; no libera la aeronave. El conversor no aplica al LOG hasta que el tramo tenga el campo. Jefe de mantenimiento y técnico abren Flights en consulta de LOG; el plan y el peso y balance no se editan ahí. La revisión técnica sigue en Maintenance. King Air 350 y Learjet 45 son ejemplos de formato, no un límite de flota (duda 4 cerrada). Quién tiene `full` frente a `log` está en [19-roles-iteracion-1.md](19-roles-iteracion-1.md).
 
-Weight & Balance, en este corte, conserva el documento externo del vuelo. El cálculo de la envolvente queda fuera: el resumen MVP lo aparta y [04-apis-e-iteraciones.md](04-apis-e-iteraciones.md) manda en ese choque. Flights V2.0 y el prototipo sí traen una calculadora preliminar. Esa diferencia queda abierta; no se cierra aquí.
+**Weight & Balance.** Calculadora preliminar (kg, m, estaciones, CG) **y** adjunto del documento externo. Los límites numéricos no sustituyen la envolvente AFM/POH ni autorizan el vuelo.
 
-Unit Converter convierte en el navegador longitud, velocidad, masa, volumen, temperatura, presión y tiempo. 1 NM = 1.852 km, 1 kt = 1.852 km/h, 01:30 = 1.5 h, 0 °C = 32 °F, 1 US gal = 3.785411784 L y 1 Imperial gal = 4.54609 L. Copiar incluye la unidad. Volumen y masa no se cruzan con una densidad precargada. Mach, IAS y TAS no entran. Aplicar el resultado a un campo del LOG espera a que la bitácora tenga esos campos.
+**Unit Converter.** Local, en el navegador. Magnitudes ya definidas; copiar incluye la unidad.
+
+**Evento offline.** Se conserva la hora original del suceso al sincronizar.
 
 ## Qué no entra
 
-Mapa, Flight Tracking, meteorología, NOTAM, motor de rutas, transmisión a ATS, gastos dentro de Flights, asistente, OCR y el cálculo de peso y balance. Una consulta que no existe no se presenta como “sin NOTAM”.
+Mapa, Flight Tracking, meteorología, NOTAM, motor de rutas, transmisión ATS, gastos dentro de Flights, asistente, OCR, firma digital certificada y correo (duda 6 cerrada). Una consulta que no existe no se presenta como “sin NOTAM”.
 
-## Qué sigue pendiente dentro de este corte
-
-El alta y los tramos ya existen. Falta el formulario venezolano del FPL, el PDF, DLA/CHG/CNL, el manifiesto, la bitácora por aeronave y día con plantilla y folio, la confirmación que suma una sola vez, el evento offline y el adjunto de peso y balance sobre el vuelo.
-
-## Rutas ya disponibles
+## Rutas
 
 | Método | Ruta | Efecto |
 | --- | --- | --- |
 | `GET` | `/flights` | Lista |
-| `POST` | `/flights` | Alta |
-| `GET` | `/flights/:id` | Detalle |
-| `PUT` | `/flights/:id` | Edición |
-| `PUT` | `/flights/:id/log` | Bitácora del vuelo |
+| `POST` | `/flights` | Alta y tramo inicial. Borrador de plan |
+| `GET` | `/flights/:id` | Detalle, plan, LOG, tramos, peso y balance |
+| `PUT` | `/flights/:id` | Edición del vuelo |
+| `PUT` | `/flights/:id/plan` | Formulario OACI/INAC, mensaje, manifiesto |
+| `PUT` | `/flights/:id/log` | Bitácora. Confirmada acredita una sola vez |
+| `PUT` | `/flights/:id/weight-balance` | Hoja de cálculo preliminar |
 | `POST` | `/flights/:id/legs` | Alta de tramo |
 | `PUT` | `/flights/legs/:legId` | Edición de tramo |
 | `DELETE` | `/flights/legs/:legId` | Baja lógica del tramo |
+| `POST` | `/flights/offline-events` | Evento con hora original |
+| `POST` | `/files` | PDF con `module=flights` |
+
+Migración `006_flight_legs.sql`: tramos. Migración `023_flights_master.sql`: formulario, W&B, LOG confirmado y eventos offline.

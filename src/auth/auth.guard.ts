@@ -18,7 +18,13 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException('Falta la sesión');
     }
     try {
-      const payload = this.jwt.verify<{ sub?: string; tenantId?: string; name?: string; profile?: string }>(header.slice(7));
+      const payload = this.jwt.verify<{
+        sub?: string;
+        tenantId?: string;
+        name?: string;
+        profile?: string;
+        profiles?: string[];
+      }>(header.slice(7));
       bindTenant(req, this.registry);
       assertTenantSession(payload, req.tenantSlug);
       req.user = payload;

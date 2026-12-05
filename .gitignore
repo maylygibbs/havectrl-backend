@@ -5,3 +5,4 @@ dist
 !.env.example
 *.local
 /storage/
+docs/credenciales-demoa.md

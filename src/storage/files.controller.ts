@@ -24,8 +24,8 @@ export class FilesController {
   }
 
   @Get('files/:id/download')
-  async download(@Req() req: HaveRequest, @Param('id') id: string) {
-    const { stream } = await this.files.download(req, id);
+  async download(@Req() req: HaveRequest, @Param('id') id: string, @Query('intent') intent?: string) {
+    const { stream } = await this.files.download(req, id, intent);
     return stream;
   }
 

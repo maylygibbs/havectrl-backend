@@ -9,22 +9,23 @@ Documento técnico de la maquetación frontend según `HAVECTRL_Anexo_Visual.pdf
 | `HAVECTRL_Anexo_Visual.pdf` | Láminas de interfaz (estructura, tabs, layout) |
 | `design-assets/marketing/source-pack-20261021/` | Pack oficial de heroes y logos (2026-10-21) |
 | `design-assets/anexo-laminas/sheet-*.png` | Extracción de láminas PDF (referencia, no runtime) |
-| `havectrl-frontend/public/heroes/*.png` | Banners servidos por Vite |
+| `havectrl-frontend/public/heroes/` | Banners servidos por Vite |
 | `havectrl-frontend/public/logo-havectrl.png` | Logo sin fondo en login, sidebar y settings |
 
 ## Heroes por módulo (assets oficiales)
 
 | Módulo | Archivo | Origen |
 | --- | --- | --- |
-| Home | `heroes/hero-home.png` | Prototipo anexo (Beechcraft en pista) |
-| Flights | `heroes/hero-flights.png` | Pack `image0` |
-| Operations | `heroes/hero-operations.png` | Pack `image1` |
-| Maintenance | `heroes/hero-maintenance.png` | Pack `image2` |
-| SMS | `heroes/hero-sms.png` | Pack `image3` |
-| Communication | `heroes/hero-communication.png` | Pack `image4` |
-| Library | `heroes/hero-library.png` | Pack `image5` |
-| Crew | `heroes/hero-crew.png` | Pack `image6` |
-| Aircraft | `heroes/hero-aircraft.png` | Mismo hero Beechcraft del anexo (hasta llegue carpeta `home _ crew _ aircraft`) |
+| Home | `heroes/hero-home.jpeg` | Prototipo `public/modules/home.jpeg` (jet al atardecer) |
+| Flights | `heroes/hero-flights.jpeg` | Prototipo `public/modules/flights.jpeg` |
+| Operations | `heroes/hero-operations.jpeg` | Prototipo `public/modules/operation-services.jpeg` |
+| Maintenance | `heroes/hero-maintenance.jpeg` | Prototipo `public/modules/maintenance.jpeg` |
+| SMS | `heroes/hero-sms.jpeg` | Prototipo `public/modules/sms.jpeg` |
+| Communication | `heroes/hero-communication.jpeg` | Prototipo `public/modules/communication.jpeg` |
+| Library | `heroes/hero-library.jpeg` | Prototipo `public/modules/aviation-library.jpeg` |
+| Crew | `heroes/hero-crew.jpeg` | Prototipo `public/modules/crew.jpeg` |
+| Aircraft | `heroes/hero-aircraft.jpeg` | Prototipo `public/modules/aircraft.jpeg` |
+| Training | `heroes/hero-training.jpeg` | Prototipo `public/modules/training.jpeg` |
 
 Detalle de rutas: `design-assets/marketing/README.md`.
 
@@ -38,15 +39,15 @@ Detalle de rutas: `design-assets/marketing/README.md`.
 
 | Módulo | Tabs (Anexo) | Hero | Layout |
 | --- | --- | --- | --- |
-| Home | — | `heroes/hero-home.png` | Métricas + vuelos + flota + actividad |
+| Home | — | `heroes/hero-home.jpeg` | Métricas + vuelos + flota + actividad |
 | Settings | General, Units, Alerts, Roles, Templates, Integrations | — | Perfil compañía + usuarios |
-| Crew | Data, Schedule, Experience | `hero-crew.png` | Master-detail + CRUD; alta/edición en modal |
-| Aircraft | Overview, Documents, Discrepancies, Flight History | `hero-aircraft.png` | Lista flota + detalle |
-| Flights | Planning, Plan, Daily Log, W&B, Tracking, Weather, Converter | `hero-flights.png` | Tabs + listados API; detalle de vuelo en `Modal`; búsqueda por grilla vía `DataTable` / `TableSearchBar` |
-| Operations | Overview, Fees, Services, Payments, Documents | `hero-operations.png` | Servicios y gastos |
-| Maintenance | Overview, Inspections, Discrepancies, Orders, Components, History | `hero-maintenance.png` | Tabs + tablas API |
-| Communication | Calls, Meetings | `hero-communication.png` | Meetings con datos; Calls placeholder |
-| SMS / Library | — | `hero-sms.png` / `hero-library.png` | SMS: grilla fija + reporte en modal; Library catálogo |
+| Crew | Data, Schedule, Experience | `hero-crew.jpeg` | Master-detail + CRUD; alta/edición en modal |
+| Aircraft | Aeronaves, Simuladores, Modelos | `hero-aircraft.jpeg` | Lista a la izquierda y ficha al centro. En el activo: Resumen, Documentos, Discrepancias e Historial |
+| Flights | Planning, Plan, Daily Log, W&B, Tracking, Weather, Converter | `hero-flights.jpeg` | Tabs + listados API; detalle de vuelo en `Modal`; búsqueda por grilla vía `DataTable` / `TableSearchBar` |
+| Operations | Overview, Fees, Services, Payments, Documents | `hero-operations.jpeg` | Servicios y gastos |
+| Maintenance | Overview, Inspections, Discrepancies, Orders, Components, History | `hero-maintenance.jpeg` | Tabs + tablas API |
+| Communication | Calls, Meetings | `hero-communication.jpeg` | Meetings con datos; Calls placeholder |
+| SMS / Library | — | `hero-sms.jpeg` / `hero-library.jpeg` | SMS: grilla fija + reporte en modal; Library catálogo |
 
 ## Componentes compartidos
 

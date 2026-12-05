@@ -2,7 +2,7 @@
 
 Fuente de corte: `Hub_Control_MVP_Programador.pdf` v3.1, 14 oct 2026.
 
-**Iteración 1** es la fase 1 completa: el MVP que opera sin contratar mapas, seguimiento, meteorología ni datos de rutas. Por dentro se construye en tres hitos, 1A, 1B y 1C, porque el propio documento los usa como aceptación.
+**Iteración 1** es la fase 1 completa (duda 7 cerrada): el MVP que opera sin contratar mapas, seguimiento, meteorología ni datos de rutas. Por dentro se construye en tres hitos, 1A, 1B y 1C, porque el propio documento los usa como aceptación. No se parte en iteraciones intermedias.
 
 **El resto** es la fase 2 (compras e integraciones) y las ampliaciones que el resumen aparta de esa compra.
 
@@ -14,18 +14,18 @@ Estos módulos se cierran con la base de la compañía, archivos y las reglas de
 
 | Módulo | Por qué no depende de un proveedor aeronáutico |
 | --- | --- |
-| Home | Resume registros internos. Si una fuente externa falta, la tarjeta dice fuente no disponible y el resto abre igual. |
+| Home | Resume registros internos ([18-home-iteracion-1.md](18-home-iteracion-1.md)). Si una fuente externa falta, la tarjeta dice fuente no disponible y el resto abre igual. |
 | Settings | Usuarios, roles, idioma, compañía, plantillas y auditoría. La pestaña Integrations existe para mostrar `Not configured`. |
 | Crew | Fichas, documentos, rol manual y experiencia derivada del LOG. |
-| Aircraft | Ficha, contadores, documentos, discrepancias e historial de vuelos ya registrados. |
-| Operations Services | Solicitudes, tasas, gastos, comprobantes y pagos registrados a mano. El enlace de pago del ente es una URL, no una pasarela integrada. El detalle está en [11-operations-iteracion-1.md](11-operations-iteracion-1.md). |
-| Maintenance, alcance básico | Inspecciones, discrepancias, acciones, evidencia, Log Review y liberación separada del cierre administrativo. El detalle está en [12-maintenance-iteracion-1.md](12-maintenance-iteracion-1.md). |
-| SMS | Las siete pestañas, con reserva del expediente. No reporta solo a una autoridad. El corte ya construido está en [13-sms-iteracion-1.md](13-sms-iteracion-1.md). |
-| Communication, sin llamada | Agenda, convocatoria, acta manual o cargada, revisión, firmas y versiones. El corte ya construido está en [14-communication-iteracion-1.md](14-communication-iteracion-1.md). |
-| Aviation Library, sin IA | Catálogo, lector, versiones, marcadores y administración de los PDF que el operador suba. El corte ya construido está en [15-library-iteracion-1.md](15-library-iteracion-1.md). |
-| Flights, parte interna | Alta del vuelo y tramos, FPL Venezuela en PDF, DLA/CHG/CNL, manifiesto, Daily Log, eventos offline, conversor y adjunto de peso y balance. El detalle del corte está en [10-flights-iteracion-1.md](10-flights-iteracion-1.md). |
+| Aircraft | Expediente maestro de aeronaves y simuladores, catálogo de modelos, foto, documentos, equipos del activo, discrepancias e historial. Sin IA ni consulta OACI en línea. El detalle está en [09-aircraft-iteracion-1.md](09-aircraft-iteracion-1.md). |
+| Operations Services | Solicitudes, tasas, beneficiarios, cantidades de entrega, gastos, obligaciones, comprobantes, pagos y tareas, todo registrado a mano. El enlace del ente es una URL, no una pasarela. El detalle está en [11-operations-iteracion-1.md](11-operations-iteracion-1.md). |
+| Maintenance | Inspecciones con remanente, discrepancias con eventos distintos y referencia MEL interna, órdenes con pasos, Log Review, vida de componentes, pedido de material, historial y liberación distinta del cierre administrativo. Sin catálogo MEL de pago ni almacén (duda 3 cerrada). El detalle está en [12-maintenance-iteracion-1.md](12-maintenance-iteracion-1.md). |
+| SMS | Las siete pestañas internas, con reserva del expediente original (administrador y jefe de SMS; duda 1 cerrada). Reportes anónimos, riesgos, acciones con verificación, documentos desidentificados, aseguramiento y necesidades de formación. No notifica a una autoridad ni envía correo. El detalle está en [13-sms-iteracion-1.md](13-sms-iteracion-1.md). |
+| Communication, sin llamada en vivo | Directorio, agenda, convocatoria interna, RSVP, acta manual o cargada, revisión, constancias y versiones. Calls se muestra cerrado. El detalle está en [14-communication-iteracion-1.md](14-communication-iteracion-1.md). |
+| Aviation Library, sin IA | Catálogo, lector, versiones, comparación visual, marcadores, administración y constancia de lectura de los PDF que el operador suba. Sin OCR ni modelo. El detalle está en [15-library-iteracion-1.md](15-library-iteracion-1.md). |
+| Flights, parte interna | Alta, tramos, FPL OACI e INAC, DLA/CHG/CNL, manifiesto, Daily Log, eventos offline, conversor, calculadora preliminar de peso y balance y adjunto. El detalle está en [10-flights-iteracion-1.md](10-flights-iteracion-1.md). |
 
-El generador de roles y el cálculo de peso y balance tampoco llaman a una API de pago. Aun así no entran en la iteración 1: el resumen los deja como ampliación.
+El generador de roles no llama a una API de pago y sigue como ampliación. El peso y balance de Flights sí entra: calculadora preliminar en kg·m y adjunto; no sustituye la envolvente AFM/POH.
 
 ## Qué sí necesita un proveedor
 
@@ -48,15 +48,15 @@ Condiciones antes de comprar: cotización, licencia, cobertura Venezuela y LATAM
 
 ### 1A. Base
 
-Compañías aisladas. Usuarios, roles y permisos de la matriz, con la duda SMS sin ampliar lectura. Crew en Data, Schedule manual y Experience ([08-crew-iteracion-1.md](08-crew-iteracion-1.md)). Aircraft en ficha, documentos y saldos ([09-aircraft-iteracion-1.md](09-aircraft-iteracion-1.md)). Archivos y respaldo.
+Compañías aisladas. Usuarios, roles y permisos de la matriz, con el original SMS reservado a administrador y jefe de SMS ([19-roles-iteracion-1.md](19-roles-iteracion-1.md)). Crew en Data, Schedule manual y Experience ([08-crew-iteracion-1.md](08-crew-iteracion-1.md)). Aircraft en expediente maestro interno ([09-aircraft-iteracion-1.md](09-aircraft-iteracion-1.md)). Archivos y respaldo.
 
 ### 1B. Operación
 
-Vuelos y tramos. FPL Venezuela, manifiesto y DLA/CHG/CNL como documentos, con presentación manual. Daily Log, sincronización offline y contadores que no se duplican. PDF de LOG y de plan. Operations Services completo en registro manual. Mantenimiento básico y Log Review.
+Vuelos y tramos. FPL OACI e INAC, manifiesto y DLA/CHG/CNL como documentos, con presentación manual. Daily Log, sincronización offline y contadores que no se duplican. PDF de LOG y de plan. Calculadora preliminar de peso y balance. Operations Services completo en registro manual. Mantenimiento básico y Log Review.
 
 ### 1C. Cierre del MVP
 
-SMS funcional y reservado. Actas y biblioteca documental sin asistente. Pruebas con cuentas de cada perfil, correcciones y guía de administración.
+SMS funcional y reservado. Actas y biblioteca documental sin asistente. Formación del centro según [17-training-iteracion-1.md](17-training-iteracion-1.md) (sesión, créditos internos, mérito, certificado declarado, materiales); el portal SP-01 queda fuera. Pruebas con cuentas de cada perfil, correcciones y guía de administración.
 
 Entrega de la iteración: código, despliegue, migraciones, permisos documentados, pruebas críticas, respaldo y restauración. Una pantalla de demostración no cierra el hito.
 

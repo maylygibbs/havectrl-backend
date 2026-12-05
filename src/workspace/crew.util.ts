@@ -13,7 +13,17 @@ export type CrewInput = {
   licenseNumber?: string | null;
   licenseExpires?: string | null;
   medicalExpires?: string | null;
+  uniformShirt?: string | null;
+  uniformPants?: string | null;
+  uniformShoes?: string | null;
 };
+
+function uniformSize(value: string | null | undefined, present: boolean) {
+  if (!present) return undefined;
+  const size = value?.trim() || null;
+  if (size && size.length > 40) throw new BadRequestException('Uniform size is too long');
+  return size;
+}
 
 export function normalizeCrew(body: CrewInput, requireAll: boolean) {
   const employeeCode = body.employeeCode?.trim();
@@ -40,6 +50,9 @@ export function normalizeCrew(body: CrewInput, requireAll: boolean) {
     licenseNumber: body.licenseNumber === undefined ? undefined : body.licenseNumber?.trim() || null,
     licenseExpires: body.licenseExpires === undefined ? undefined : body.licenseExpires || null,
     medicalExpires: body.medicalExpires === undefined ? undefined : body.medicalExpires || null,
+    uniformShirt: uniformSize(body.uniformShirt, body.uniformShirt !== undefined),
+    uniformPants: uniformSize(body.uniformPants, body.uniformPants !== undefined),
+    uniformShoes: uniformSize(body.uniformShoes, body.uniformShoes !== undefined),
   };
 }
 

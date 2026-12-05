@@ -30,7 +30,7 @@ Un vacío no es cero. Falta de datos produce `Not evaluated`, `Unknown` o `Not a
 
 ## Orden de módulos
 
-Home, Crew, Aircraft, Flights, Operations Services, Maintenance, SMS, Communication, Aviation Library. Settings queda aparte, al pie. No existe un módulo Reports: cada exportación sale de su módulo.
+Home, Crew, Aircraft, Flights, Operations Services, Maintenance, SMS, Communication, Aviation Library, Training. Settings queda aparte, al pie. No existe un módulo Reports: cada exportación sale de su módulo.
 
 ## Identidad visual
 

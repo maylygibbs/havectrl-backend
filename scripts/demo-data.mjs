@@ -1,9 +1,30 @@
+import { randomUUID } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
 const PROFILES = [
   ['admin', 'Administrador'],
-  ['piloto', 'Piloto'],
+  ['jefe_operaciones', 'Jefe de Operaciones'],
+  ['jefe_pilotos', 'Jefe de pilotos'],
   ['jefe_sms', 'Jefe de SMS'],
-  ['tecnico', 'Técnico'],
+  ['jefe_cabina', 'Jefe de cabina'],
+  ['jefe_mantenimiento', 'Jefe de mantenimiento'],
+  ['jefe_despacho', 'Jefe de despacho'],
+  ['piloto', 'Piloto'],
+  ['piloto_al_mando', 'Piloto al mando'],
+  ['primer_oficial', 'Primer oficial'],
+  ['tripulante_cabina', 'Tripulante de cabina'],
   ['despachador', 'Despachador'],
+  ['tecnico', 'Técnico aeronáutico'],
+  ['jefe_instruccion', 'Jefe de Instrucción'],
+  ['responsable_plataforma', 'Responsable de plataforma'],
+  ['instructor', 'Instructor'],
+  ['evaluador', 'Evaluador'],
+  ['coordinador_formacion', 'Coordinador de formación'],
+  ['emisor_academico', 'Emisor académico'],
+  ['auditor_formacion', 'Auditor de formación'],
+  ['alumno_interno', 'Alumno interno'],
+  ['alumno_externo', 'Alumno externo'],
 ];
 
 const COMPANIES = {
@@ -411,4 +432,261 @@ export async function seedDemo(client, slug, passwordHash) {
       [code, title, category, edition, language, status],
     );
   }
+
+  await seedFleetEvidence(client, slug);
+}
+
+const TINY_JPEG = Buffer.from(
+  '/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxISEhUQEhIVFhUVFRUVFRUVFRUWFxUVFRUYHSggGBolGxUVITEhJSkrLi4uFx8zODMsNygtLisBCgoKDg0OGxAQGy0lHyUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLf/AABEIAAEAAQMBIgACEQEDEQH/xAAbAAABBQEBAAAAAAAAAAAAAAADAAIEBQYBB//EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvoQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//Z',
+  'base64',
+);
+
+function pdfBytes(title) {
+  const text = title.replace(/[()\\]/g, '');
+  const stream = `BT /F1 18 Tf 72 720 Td (${text}) Tj ET`;
+  return Buffer.from(
+    `%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
+4 0 obj<</Length ${stream.length}>>stream
+${stream}
+endstream
+endobj
+5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
+trailer<</Root 1 0 R>>
+%%EOF`,
+  );
+}
+
+function storageAbsolute(key) {
+  const root = process.env.STORAGE_ROOT || join(process.cwd(), 'storage');
+  return join(root, ...key.split('/'));
+}
+
+async function putStoredFile(client, slug, entityId, name, mime, purpose, bytes) {
+  const found = await client.query(
+    `SELECT id FROM storage.files
+     WHERE deleted_at IS NULL AND module = 'aircraft' AND entity_id = $1 AND original_name = $2 AND purpose = $3`,
+    [entityId, name, purpose],
+  );
+  if (found.rows[0]) return;
+  const id = randomUUID();
+  const key = `${slug}/${id}/${name}`;
+  const absolute = storageAbsolute(key);
+  mkdirSync(dirname(absolute), { recursive: true });
+  writeFileSync(absolute, bytes);
+  await client.query(
+    `INSERT INTO storage.files
+       (id, module, entity_id, original_name, mime_type, byte_size, storage_key, purpose)
+     VALUES ($1, 'aircraft', $2, $3, $4, $5, $6, $7)`,
+    [id, entityId, name, mime, bytes.length, key, purpose],
+  );
+}
+
+export async function seedFleetEvidence(client, slug) {
+  const company = COMPANIES[slug];
+  if (!company) return;
+  const operator = slug === 'demoa' ? 'Demo A' : 'Demo B';
+  const tails = company.aircraft.map((row) => row[0]);
+
+  for (const registration of tails) {
+    const king = String(company.aircraft.find((row) => row[0] === registration)?.[1] ?? '').includes('King');
+    await client.query(
+      `UPDATE aircraft.aircraft SET
+         manufacturer = COALESCE(manufacturer, $2),
+         type_designator = COALESCE(type_designator, $3),
+         country = COALESCE(country, 'Venezuela'),
+         owner = COALESCE(owner, $4),
+         operator = COALESCE(operator, $4),
+         seats = COALESCE(seats, $5),
+         configuration = COALESCE(configuration, 'Pasajeros'),
+         operations = CASE WHEN operations OR training THEN operations ELSE true END
+       WHERE registration = $1 AND deleted_at IS NULL`,
+      [registration, king ? 'Beechcraft' : 'Bombardier', king ? 'B350' : 'LJ45', operator, king ? 9 : 8],
+    );
+  }
+
+  await client.query(
+    `UPDATE aircraft.documents d SET
+       category = CASE d.title
+         WHEN 'Certificado de aeronavegabilidad' THEN 'airworthiness'
+         WHEN 'Seguro de casco' THEN 'insurance'
+         WHEN 'Póliza de responsabilidad' THEN 'insurance'
+         WHEN 'Directiva pendiente de cierre' THEN 'airworthiness'
+         ELSE d.category
+       END,
+       issuer = COALESCE(d.issuer, 'INAC'),
+       document_number = COALESCE(d.document_number, 'DEMO-' || left(d.id::text, 8)),
+       effective_on = COALESCE(d.effective_on, DATE '2026-01-15'),
+       review = 'accepted',
+       review_note = COALESCE(d.review_note, 'Registro de demostración aceptado.')
+     FROM aircraft.aircraft a
+     WHERE d.aircraft_id = a.id AND d.deleted_at IS NULL AND a.registration = ANY($1::text[]) AND d.review = 'draft'`,
+    [tails],
+  );
+
+  const extras = [
+    {
+      registration: tails[0],
+      title: 'Programa de mantenimiento',
+      category: 'mx_program',
+      review: 'pending',
+      issuer: 'Taller Demo',
+      number: 'PM-2026',
+      expires: null,
+      reason: 'El programa se controla por revisión, no por una fecha de vencimiento.',
+    },
+  ];
+  for (const doc of extras) {
+    const aircraft = await aircraftId(client, doc.registration);
+    await client.query(
+      `INSERT INTO aircraft.documents (
+         aircraft_id, title, status, category, document_number, issuer, expires_on, effective_on, no_expiry_reason, review, review_note
+       )
+       SELECT $1, $2, 'draft', $3, $4, $5, $6, DATE '2026-03-01', $7, $8, 'Pendiente de aceptación.'
+       WHERE NOT EXISTS (
+         SELECT 1 FROM aircraft.documents WHERE aircraft_id = $1 AND title = $2 AND deleted_at IS NULL
+       )`,
+      [aircraft, doc.title, doc.category, doc.number, doc.issuer, doc.expires, doc.reason, doc.review],
+    );
+  }
+
+  const simulators = slug === 'demoa'
+    ? [
+        ['SIM-B350', 'King Air 350', 'FFS-B350-01', 'SVMI', 'in_service', 860.5, 0, 'CAE', 'B350', 'FFS', 'Nivel D'],
+        ['SIM-FTD', 'King Air 350', 'FTD-B350-02', 'SVMI', 'in_service', 240.0, 0, 'CAE', 'B350', 'FTD', 'Nivel 5'],
+      ]
+    : [['SIM-LJ45', 'Learjet 45', 'FFS-LJ45-01', 'SVVA', 'in_service', 410.0, 0, 'FlightSafety', 'LJ45', 'FFS', 'Nivel D']];
+
+  for (const [registration, model, serial, base, status, hours, cycles, manufacturer, designator, deviceClass, qualification] of simulators) {
+    await client.query(
+      `INSERT INTO aircraft.aircraft (
+         registration, model, serial_number, base, technical_status, airframe_hours, airframe_cycles,
+         kind, manufacturer, type_designator, device_class, qualification, training, operator, country, record_status
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'simulator', $8, $9, $10, $11, true, $12, 'Venezuela', 'active')
+       ON CONFLICT (registration) DO NOTHING`,
+      [registration, model, serial, base, status, hours, cycles, manufacturer, designator, deviceClass, qualification, operator],
+    );
+    const id = await aircraftId(client, registration);
+    await client.query(
+      `INSERT INTO aircraft.documents (
+         aircraft_id, title, status, category, document_number, issuer, expires_on, effective_on, review, review_note
+       )
+       SELECT $1, 'Certificado de calificación', 'valid', 'sim_qualification', $2, 'Autoridad de aviación', DATE '2027-06-30', DATE '2026-06-30', 'accepted', 'Calificación vigente del dispositivo.'
+       WHERE NOT EXISTS (
+         SELECT 1 FROM aircraft.documents WHERE aircraft_id = $1 AND title = 'Certificado de calificación' AND deleted_at IS NULL
+       )`,
+      [id, `CAL-${registration}`],
+    );
+    await client.query(
+      `INSERT INTO aircraft.equipment (
+         aircraft_id, kind, title, category, quantity, location, condition, expires_on, source
+       )
+       SELECT $1, 'equipment', 'Extintor de cabina', 'extinguishers', 1, 'Cabina', 'serviceable', DATE '2027-09-01', 'Inventario del dispositivo'
+       WHERE NOT EXISTS (
+         SELECT 1 FROM aircraft.equipment WHERE aircraft_id = $1 AND title = 'Extintor de cabina' AND deleted_at IS NULL
+       )`,
+      [id],
+    );
+    await client.query(
+      `INSERT INTO aircraft.usage (
+         aircraft_id, title, usage_date, kind, reference, source, minutes, cycles, review, review_note
+       )
+       SELECT $1, 'Saldo de apertura 2026', DATE '2026-01-01', 'opening', $2, 'Ficha',
+              round($3::numeric * 60)::int, $4::int, 'accepted', 'Saldo declarado de demostración.'
+       WHERE NOT EXISTS (
+         SELECT 1 FROM aircraft.usage WHERE aircraft_id = $1 AND lower(reference) = lower($2) AND deleted_at IS NULL
+       )`,
+      [id, `OB-${registration}`, hours, cycles],
+    );
+    await client.query(
+      `INSERT INTO aircraft.usage (
+         aircraft_id, title, usage_date, kind, reference, source, minutes, review, review_note
+       )
+       SELECT $1, 'Sesión recurrente', DATE '2026-11-12', 'training', $2, 'Instrucción', 120, 'accepted', 'Sesión de demostración.'
+       WHERE NOT EXISTS (
+         SELECT 1 FROM aircraft.usage WHERE aircraft_id = $1 AND lower(reference) = lower($2) AND deleted_at IS NULL
+       )`,
+      [id, `SES-${registration}`],
+    );
+  }
+
+  const models = slug === 'demoa'
+    ? [
+        ['B350', 'Beechcraft', 'B350', 'King Air 350. El designador no sustituye a la matrícula.'],
+        ['LJ45', 'Bombardier', 'LJ45', 'Learjet 45. Catálogo de la compañía, no una aeronave.'],
+      ]
+    : [['LJ45', 'Bombardier', 'LJ45', 'Learjet 45 de Demo B.']];
+  for (const [code, manufacturer, designator, notes] of models) {
+    await client.query(
+      `INSERT INTO aircraft.models (code, manufacturer, type_designator, notes)
+       SELECT $1, $2, $3, $4
+       WHERE NOT EXISTS (SELECT 1 FROM aircraft.models WHERE lower(code) = lower($1) AND deleted_at IS NULL)`,
+      [code, manufacturer, designator, notes],
+    );
+  }
+
+  const first = await aircraftId(client, tails[0]);
+  await client.query(
+    `INSERT INTO aircraft.equipment (
+       aircraft_id, kind, title, category, quantity, location, condition, expires_on, source
+     )
+     SELECT $1, 'equipment', 'Extintor de cabina', 'extinguishers', 2, 'Cabina', 'serviceable', DATE '2027-08-15', 'Inventario de a bordo'
+     WHERE NOT EXISTS (
+       SELECT 1 FROM aircraft.equipment WHERE aircraft_id = $1 AND title = 'Extintor de cabina' AND kind = 'equipment' AND deleted_at IS NULL
+     )`,
+    [first],
+  );
+  await client.query(
+    `INSERT INTO aircraft.equipment (
+       aircraft_id, kind, title, category, part_number, serial, quantity, condition, source
+     )
+     SELECT $1, 'component', 'Hélice', 'propeller', 'HC-E4N', 'P-441', 1, 'serviceable', 'Ficha de componente'
+     WHERE NOT EXISTS (
+       SELECT 1 FROM aircraft.equipment WHERE aircraft_id = $1 AND title = 'Hélice' AND deleted_at IS NULL
+     )`,
+    [first],
+  );
+  await client.query(
+    `INSERT INTO aircraft.usage (
+       aircraft_id, title, usage_date, kind, reference, source, minutes, cycles, review, review_note
+     )
+     SELECT a.id, 'Saldo de apertura 2026', DATE '2026-01-01', 'opening', $2, 'Ficha',
+            round(a.airframe_hours * 60)::int, a.airframe_cycles::int, 'accepted', 'Saldo declarado de demostración.'
+     FROM aircraft.aircraft a
+     WHERE a.id = $1
+       AND NOT EXISTS (
+         SELECT 1 FROM aircraft.usage WHERE aircraft_id = a.id AND lower(reference) = lower($2) AND deleted_at IS NULL
+       )`,
+    [first, `OB-${tails[0]}`],
+  );
+  await client.query(
+    `UPDATE aircraft.usage u
+     SET minutes = round(a.airframe_hours * 60)::int,
+         cycles = a.airframe_cycles::int
+     FROM aircraft.aircraft a
+     WHERE u.aircraft_id = a.id AND u.kind = 'opening' AND u.deleted_at IS NULL AND COALESCE(u.cycles, 0) = 0`,
+  );
+
+  const fileRows = await client.query(
+    `SELECT d.id, d.title, a.id AS aircraft_id, a.registration, a.kind
+     FROM aircraft.documents d
+     JOIN aircraft.aircraft a ON a.id = d.aircraft_id
+     WHERE d.deleted_at IS NULL AND a.deleted_at IS NULL AND d.review = 'accepted'`,
+  );
+  for (const row of fileRows.rows) {
+    const safe = String(row.title).replace(/[^\w.-]+/g, '_').slice(0, 40);
+    await putStoredFile(client, slug, row.id, `${safe}.pdf`, 'application/pdf', 'document', pdfBytes(String(row.title)));
+  }
+  await putStoredFile(client, slug, first, 'foto.jpg', 'image/jpeg', 'photo', TINY_JPEG);
+  await putStoredFile(
+    client,
+    slug,
+    first,
+    'peso-y-balance.pdf',
+    'application/pdf',
+    'attachment',
+    pdfBytes('Peso y balance de demostración'),
+  );
 }

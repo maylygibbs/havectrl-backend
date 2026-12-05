@@ -16,3 +16,15 @@ Al volver a abrir un alta, el formulario está limpio. No reaparece lo que se ac
 Lo que la pantalla ya sabe (persona, día, tipo visible en la celda) no se vuelve a pedir. Quien opera tiene que entender la vista sin leer un manual.
 
 Ejemplo que no se repite: Programación de Crew, con un calendario de todos los tipos, un botón «Asignar vuelo» y el alta tomada como si el primer tripulante estuviera elegido.
+
+## Botones de un modal
+
+HaveCtrl es una aplicación web. En un modal, **Cancelar queda a la izquierda y la acción principal (Guardar, Enviar, Crear, Aceptar) a la derecha**. El grupo se alinea a la derecha: el principal es el último botón, en el extremo derecho; Cancelar va justo a su izquierda.
+
+Ese orden sigue la expectativa de «avanzar a la derecha». Windows de escritorio usa a menudo Aceptar a la izquierda y Cancelar a la derecha; macOS usa Cancelar a la izquierda y Aceptar a la derecha. HaveCtrl no cambia el orden según el sistema operativo.
+
+La misma fila, el mismo orden, en todos los modales parecidos. La inconsistencia es lo que más tiempo hace perder. Un formulario que no es modal y muestra Cancelar junto a Guardar usa el mismo orden.
+
+## Filas de una grilla
+
+El dato de cada fila queda a la misma altura que el botón de acción de esa fila. Texto, pastillas y el botón se centran en vertical dentro de la celda. No se deja el dato pegado al borde superior mientras el botón ocupa el centro. Vale para todas las grillas, no solo para una pantalla.
